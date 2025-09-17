@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💡 전문가용 제어 시스템</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Orbitron:wght@400;700&display=swap');
+
+        :root {
+            --background-color: #e0e5ec;
+            --main-element-color: #f0f2f5;
+            --text-color: #333;
+            --shadow-light: #ffffff;
+            --shadow-dark: #a3b1c6;
+            --accent-color-1: #4a90e2; /* Blue */
+            --accent-color-2: #ff6b6b; /* Red */
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            transition: background-color 0.5s ease;
+        }
+
+        .container {
+            background: var(--background-color);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 10px 10px 30px var(--shadow-dark), -10px -10px 30px var(--shadow-light);
+            max-width: 650px;
+            width: 90%;
+            transition: box-shadow 0.5s ease;
+            position: relative;
+        }
+
+        .header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--accent-color-1);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+
+        .status-message {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1em;
+            font-style: italic;
+            color: #777;
+            height: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            margin-top: 15px;
+        }
+
+        #txt1 {
+            width: 80%;
+            padding: 20px;
+            font-size: 3.5em;
+            font-weight: 700;
+            color: var(--accent-color-1);
+            background: var(--background-color);
+            text-align: center;
+            border: none;
+            border-radius: 15px;
+            box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+            transition: color 0.5s ease;
+            margin: 30px 0;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            width: 90%;
+            margin: 0 auto;
+        }
+
+        #sl0 {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 12px;
+            background: var(--background-color);
+            border-radius: 6px;
+            box-shadow: inset 3px 3px 5px var(--shadow-dark), inset -3px -3px 5px var(--shadow-light);
+            outline: none;
+        }
+
+        #sl0::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            background: var(--main-element-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+            transition: transform 0.2s ease;
+        }
+
+        #sl0::-webkit-slider-thumb:active {
+            box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+            transform: scale(0.9);
+        }
+
+        #sl0::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            background: var(--main-element-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+            transition: transform 0.2s ease;
+        }
+
+        #sl0::-moz-range-thumb:active {
+            box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+            transform: scale(0.9);
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #888;
+        }
+    </style>
+    <script>
+        function setvalue() {
+            const slider = document.getElementById('sl0');
+            const textbox = document.getElementById('txt1');
+            const statusMessage = document.getElementById('statusMessage');
+            const value = parseInt(slider.value);
+            const min = parseInt(slider.min);
+            const max = parseInt(slider.max);
+            const range = max - min;
+            
+            textbox.value = value;
+            
+            // 값에 따라 색상과 메시지 변경
+            const percentage = (value - min) / range;
+            let color, message;
+
+            if (percentage < 0.2) {
+                color = `var(--accent-color-1)`; // Blue
+                message = "STATUS: Nominal";
+            } else if (percentage < 0.5) {
+                color = `var(--accent-color-1)`; // Blue
+                message = "STATUS: Stable";
+            } else if (percentage < 0.8) {
+                color = `var(--accent-color-2)`; // Red
+                message = "STATUS: Caution";
+            } else {
+                color = `var(--accent-color-2)`; // Red
+                message = "STATUS: Critical";
+                // 미세한 진동 효과 (모바일 기기에서만 작동)
+                if ("vibrate" in navigator) {
+                    navigator.vibrate(100);
+                }
+            }
+
+            textbox.style.color = color;
+            statusMessage.textContent = message;
+            statusMessage.style.opacity = 1;
+        }
+
+        window.onload = function() {
+            setvalue();
+            // 배경과 컨테이너 색상 동기화
+            document.body.style.background = `var(--background-color)`;
+            document.querySelector('.container').style.background = `var(--background-color)`;
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="header">SYSTEM CONTROL</h1>
+        <p class="status-message" id="statusMessage"></p>
+        <input id='txt1' type='text' value='1234' readonly>
+        <div class="slider-wrapper">
+            <input id='sl0' type='range' oninput='setvalue();' min='0' max='10000'>
+            <div class="range-labels">
+                <span>0%</span>
+                <span>100%</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
